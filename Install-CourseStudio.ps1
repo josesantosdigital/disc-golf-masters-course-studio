@@ -3,6 +3,8 @@ param(
     [Parameter(Mandatory = $true)]
     [string]$GameRoot,
 
+    [string]$BepInExRoot,
+
     [switch]$AllowDraft
 )
 
@@ -29,12 +31,18 @@ function Get-RelativePathUnderRoot([string]$Root, [string]$Target, [string]$Labe
 
 $packageRoot = [IO.Path]::GetFullPath($PSScriptRoot)
 $gameRootFull = (Resolve-Path -LiteralPath $GameRoot).Path
+if (-not $BepInExRoot) { $BepInExRoot = Join-Path $gameRootFull 'BepInEx' }
+$bepInExRootFull = (Resolve-Path -LiteralPath $BepInExRoot).Path
 $packagePrefix = $packageRoot.TrimEnd([IO.Path]::DirectorySeparatorChar, [IO.Path]::AltDirectorySeparatorChar) + [IO.Path]::DirectorySeparatorChar
 $gamePrefix = $gameRootFull.TrimEnd([IO.Path]::DirectorySeparatorChar, [IO.Path]::AltDirectorySeparatorChar) + [IO.Path]::DirectorySeparatorChar
 if ($packageRoot.Equals($gameRootFull, [StringComparison]::OrdinalIgnoreCase) -or
     $packageRoot.StartsWith($gamePrefix, [StringComparison]::OrdinalIgnoreCase) -or
     $gameRootFull.StartsWith($packagePrefix, [StringComparison]::OrdinalIgnoreCase)) {
     throw 'Extract the release archive to a separate folder outside the game installation before running this installer.'
+}
+$bepPrefix = $bepInExRootFull.TrimEnd('\') + '\'
+if ($packageRoot -ieq $bepInExRootFull -or $packageRoot.StartsWith($bepPrefix, [StringComparison]::OrdinalIgnoreCase) -or $bepInExRootFull.StartsWith($packagePrefix, [StringComparison]::OrdinalIgnoreCase)) {
+    throw 'Extract the release archive outside the active BepInEx installation before running this installer.'
 }
 
 $manifestPath = Resolve-ChildPath $packageRoot 'package-manifest.json' 'Package manifest'
@@ -52,11 +60,11 @@ if ([string]::IsNullOrWhiteSpace([string]$manifest.pluginVersion)) {
 }
 
 $requiredGameFiles = @(
-    'BepInEx\core\BepInEx.Core.dll',
-    'BepInEx\core\BepInEx.Unity.IL2CPP.dll'
+    'core\BepInEx.Core.dll',
+    'core\BepInEx.Unity.IL2CPP.dll'
 )
 foreach ($relativePath in $requiredGameFiles) {
-    $path = Resolve-ChildPath $gameRootFull $relativePath 'Game dependency'
+    $path = Resolve-ChildPath $bepInExRootFull $relativePath 'Game dependency'
     if (-not (Test-Path -LiteralPath $path -PathType Leaf)) {
         throw "BepInEx 6 IL2CPP was not found at '$path'. Install BepInEx for this game before installing Course Studio."
     }
@@ -85,7 +93,7 @@ foreach ($path in $requiredPackageFiles) {
     }
 }
 
-$destinationPluginRoot = Resolve-ChildPath $gameRootFull 'BepInEx\plugins\CustomCourseLoader' 'Installed plugin'
+$destinationPluginRoot = Resolve-ChildPath $bepInExRootFull 'plugins\CustomCourseLoader' 'Installed plugin'
 $destinationEditorRoot = Resolve-ChildPath $destinationPluginRoot 'CourseEditor' 'Installed editor'
 $destinationCoursesRoot = Resolve-ChildPath $destinationPluginRoot 'Courses' 'Installed courses'
 $destinationMapsRoot = Resolve-ChildPath $destinationPluginRoot 'Maps' 'Installed maps'
@@ -108,7 +116,7 @@ function Assert-NoReparsePoints([string]$Root, [string]$Target) {
 }
 
 foreach ($path in @($destinationPluginRoot, $destinationEditorRoot, $destinationCoursesRoot, $destinationMapsRoot, $destinationCatalog, $destinationMapPreviews)) {
-    Assert-NoReparsePoints $gameRootFull $path
+    Assert-NoReparsePoints ([IO.Path]::GetPathRoot($bepInExRootFull)) $path
 }
 
 New-Item -ItemType Directory -Force -Path $destinationPluginRoot, $destinationEditorRoot, $destinationCoursesRoot, $destinationMapsRoot, $destinationMapPreviews | Out-Null
@@ -141,5 +149,6 @@ if (-not (Test-Path -LiteralPath $destinationSampleCourse -PathType Leaf)) {
 }
 
 Write-Host "Installed Course Studio $($manifest.pluginVersion) to $gameRootFull."
+Write-Host "Active plugin folder: $destinationPluginRoot"
 Write-Host "Updated $editorFilesCopied editor files; preserved existing course, map, card, generated catalog, map preview, and personal-best data."
 if ($manifest.draft) { Write-Warning 'This is a local DRAFT build; do not redistribute it as a release.' }

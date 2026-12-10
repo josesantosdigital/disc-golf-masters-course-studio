@@ -11,6 +11,9 @@
 
 - Close Disc Golf Masters, extract the relevant ZIP completely, and run the installer from that extracted folder. Choose the folder containing `Disc Golf Masters.exe` when asked for the game folder.
 - The Course Studio setup downloads BepInEx and Node.js when missing, so it needs internet access in that case. It leaves an existing BepInEx installation in place, and stops on incomplete or conflicting files.
+- With TechDiscMod, install/enable TechDiscMod first, then run Course Studio setup 0.5.118 or newer. Setup reads its absolute Doorstop target and installs beside the other plugin in the external BepInEx folder. Keep `doorstop_config.ini` and `winhttp.dll`; there is no need to uninstall TechDiscMod. Use the newly created Course Studio shortcut so export targets the active loader. Re-run Course Studio setup after changing which loader starts the game.
+- If a previous Course Studio installation remains under the game folder, setup preserves it and prints a warning. Import its courses and maps into the active folder shown by setup before testing. Do not remove the other mod's BepInEx host while Course Studio uses it. Its disable/uninstall controls stop both plugins.
+- The low-level installer accepts `-BepInExRoot '<active BepInEx folder>'` for an external host. Prefer the setup EXE or `Setup-CourseStudio.cmd`, which detects that folder automatically. Older standalone map-package installers assume a game-local plugin folder; with an external host, import/export the map using the active Course Studio editor or copy the map package's `Payload` contents into the active plugin folder.
 - For a separate map package, install Course Studio first and use that package's `Install-CourseModPackage.ps1`; a raw BONELAB ZIP is a converter input, not an installable course package. See [installation](PLAYER_GUIDE.md#2-install-a-separate-course-or-map-package) and [conversion](PORTING_GUIDE.md#convert-a-bonelab-pc-map).
 - A course-package collision is refused unless `-Overwrite` is explicitly provided. Back up your course/map files first and read the error before retrying.
 
@@ -27,6 +30,7 @@ Open the DGM offline course selector once with the loader installed. The plugin 
 
 ## Course does not appear in game
 
+- On the EA 1.8 update, older loaders can log `MissingMethodException: UnityEngine.Sprite Dgm.CourseLayout.GetCoursePreviewImage()` and show only built-in courses, even while the loading popup appears. Update to 0.5.118 or newer; re-exporting the same map alone does not fix that API mismatch.
 - Read `BepInEx/LogOutput.log` for `CustomCourseLoader` validation warnings.
 - Confirm the course JSON is directly inside the plugin's `Courses` folder and the ID/name/hole count are valid.
 - Confirm `baseCourse` matches a course ID in the installed DGM build.

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.118 candidate
+- Restore custom Solo course cards after DGM EA 1.8 changed `GetCoursePreviewImage` to accept an optional environment profile. Resolve either preview signature at runtime and keep optional catalog-export failures from interrupting course registration.
+- Reuse the active BepInEx 6 IL2CPP installation named by Doorstop, including TechDiscMod's external deployment. Preserve the existing startup files, configuration, other plugins and player data; accept compatible shared bootstrap files rather than refusing every existing file.
+- Add installer regression coverage for external loader paths, shared files, other-plugin preservation and incompatible/disabled startup configurations. The player confirmed the game fix on build 4771; TechDiscMod installation layout was tested in disposable fixtures, without Tech Disc hardware.
+
 ## 0.5.117 development
 - Align generated imported-map overviews with their actual padded world extent, including copied legacy previews. Add an explicit repair for earlier OB drawings and record exact bounds for future captures; runtime verification is pending.
 

@@ -160,7 +160,10 @@ internal sealed partial class CourseRegistry
         if (_pendingCourseSelectionView != null && !_selectorBuilding)
             return;
 
-        CourseCatalogExporter.ExportBuiltInCourses(loadedLayouts);
+        // Catalog/previews are optional editor output. A game API change here
+        // must not prevent playable custom layouts from being registered.
+        try { CourseCatalogExporter.ExportBuiltInCourses(loadedLayouts); }
+        catch (Exception ex) { _log.LogWarning($"Could not export the built-in catalog; continuing custom course registration: {ex.Message}"); }
         RegisterLayouts(loadedLayouts);
         foreach (var record in _records)
         {

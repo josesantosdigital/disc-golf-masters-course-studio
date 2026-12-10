@@ -2,6 +2,8 @@
 
 Course Studio is a local course editor and custom course loader for offline rounds in **Disc Golf Masters**. Create layouts on original courses or play compatible imported maps. Windows PC only; custom multiplayer is not supported.
 
+**0.5.118 Beta** restores custom Solo courses on the EA 1.8 game update and fixes setup coexistence with TechDiscMod's external BepInEx installation. Install/enable TechDiscMod first, then run the new Course Studio setup and use its desktop shortcut. See the [shared-loader instructions](docs/PLAYER_GUIDE.md#1-install-or-update-course-studio).
+
 ## Install and play
 
 1. Close Disc Golf Masters and download the latest Course Studio **Beta setup EXE** from [GitHub Releases](https://github.com/josesantosdigital/disc-golf-masters-course-studio/releases). Run it and select your game folder if asked. This installs the editor and loader together.
@@ -49,4 +51,4 @@ Run the command from the source project folder and replace `$gameRoot` with your
 
 ## Release status
 
-Course Studio is in active development. Version 0.5.117 is an experimental beta. The run-up camera correction has been confirmed by a player on one imported course; the OB overview-alignment update passed automated checks but has not been verified in game. Clean real-game installation, broader course/gameplay acceptance, and review of LGPL-linked dependency distribution questions remain open. MIT-0 applies to original project code and documentation. Generated game files, imported map assets, original game assets, and player courses are excluded from release packages. DRAFT archives remain for local review; BETA archives identify the experimental distribution separately.
+Course Studio is in active development. Version 0.5.118 is an experimental beta. The EA 1.8 custom-course fix was confirmed by a player; TechDiscMod-style installer coexistence passed disposable-folder checks, without hardware/gameplay verification of both mods together. The run-up camera correction has been confirmed by a player on one imported course; the OB overview-alignment update passed automated checks but has not been verified in game. Clean real-game installation, broader course/gameplay acceptance, and review of LGPL-linked dependency distribution questions remain open. MIT-0 applies to original project code and documentation. Generated game files, imported map assets, original game assets, and player courses are excluded from release packages. DRAFT archives remain for local review; BETA archives identify the experimental distribution separately.

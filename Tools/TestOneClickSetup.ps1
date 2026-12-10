@@ -2,7 +2,8 @@
 param(
     [Parameter(Mandatory=$true)][string]$ArchivePath,
     [Parameter(Mandatory=$true)][string]$BepInExArchive,
-    [Parameter(Mandatory=$true)][string]$NodeBinary
+    [Parameter(Mandatory=$true)][string]$NodeBinary,
+    [string]$SetupScriptPath
 )
 $ErrorActionPreference = 'Stop'
 $root = Join-Path ([IO.Path]::GetTempPath()) ('DgmOneClickTest-' + [Guid]::NewGuid().ToString('N'))
@@ -14,6 +15,11 @@ try {
     [IO.File]::WriteAllText((Join-Path $game 'Disc Golf Masters.exe'), 'fixture')
     Expand-Archive -LiteralPath (Resolve-Path -LiteralPath $ArchivePath).Path -DestinationPath $package
     $setup = Join-Path $package 'Setup-CourseStudio.ps1'
+    if ($SetupScriptPath) {
+        $sourceSetup = (Resolve-Path -LiteralPath $SetupScriptPath).Path
+        Copy-Item -LiteralPath $sourceSetup -Destination $setup -Force
+        Copy-Item -LiteralPath (Join-Path (Split-Path -Parent $sourceSetup) 'Install-CourseStudio.ps1') -Destination (Join-Path $package 'Install-CourseStudio.ps1') -Force
+    }
     & $setup -GameRoot $game -PackageRoot $package -AllowDraft -NoShortcut -BepInExArchive $BepInExArchive -NodeBinary $NodeBinary
     $plugin = Join-Path $game 'BepInEx\plugins\CustomCourseLoader'
     Assert-Test (Test-Path -LiteralPath (Join-Path $game 'winhttp.dll')) 'BepInEx bootstrap was not installed'
@@ -25,11 +31,86 @@ try {
     New-Item -ItemType Directory -Force -Path (Split-Path -Parent $map) | Out-Null
     [IO.File]::WriteAllText($course, 'preserve-course')
     [IO.File]::WriteAllText($map, 'preserve-map')
+    $otherPlugin = Join-Path $game 'BepInEx\plugins\OtherMod\OtherMod.dll'
+    New-Item -ItemType Directory -Force -Path (Split-Path -Parent $otherPlugin) | Out-Null
+    [IO.File]::WriteAllText($otherPlugin, 'preserve-other-plugin')
+    $doorstop = Join-Path $game 'doorstop_config.ini'
+    [IO.File]::AppendAllText($doorstop, "`r`n# Other mod installer settings must survive Course Studio setup.`r`n")
+    $oldConfig = (Get-FileHash -LiteralPath $doorstop).Hash
     $oldCore = (Get-FileHash -LiteralPath (Join-Path $game 'BepInEx\core\BepInEx.Core.dll')).Hash
     & $setup -GameRoot $game -PackageRoot $package -AllowDraft -NoShortcut
     Assert-Test ((Get-Content -LiteralPath $course -Raw) -eq 'preserve-course') 'player course was changed'
     Assert-Test ((Get-Content -LiteralPath $map -Raw) -eq 'preserve-map') 'player map was changed'
     Assert-Test ((Get-FileHash -LiteralPath (Join-Path $game 'BepInEx\core\BepInEx.Core.dll')).Hash -eq $oldCore) 'existing BepInEx was changed'
+    Assert-Test ((Get-FileHash -LiteralPath $doorstop).Hash -eq $oldConfig) 'existing Doorstop configuration was changed'
+    Assert-Test ((Get-Content -LiteralPath $otherPlugin -Raw) -eq 'preserve-other-plugin') 'other plugin was changed'
+
+    # A second mod installer can leave a valid Doorstop config/bootstrap/runtime
+    # before Course Studio supplies the BepInEx core. Preserve all shared bytes.
+    $sharedGame = Join-Path $root 'SharedLoaderGame'
+    New-Item -ItemType Directory -Path $sharedGame | Out-Null
+    [IO.File]::WriteAllText((Join-Path $sharedGame 'Disc Golf Masters.exe'), 'fixture')
+    foreach ($relative in @('doorstop_config.ini', 'winhttp.dll', '.doorstop_version', 'dotnet\coreclr.dll')) {
+        $destination = Join-Path $sharedGame $relative
+        New-Item -ItemType Directory -Force -Path (Split-Path -Parent $destination) | Out-Null
+        Copy-Item -LiteralPath (Join-Path $game $relative) -Destination $destination
+    }
+    $sharedPlugin = Join-Path $sharedGame 'BepInEx\plugins\OtherMod.dll'
+    New-Item -ItemType Directory -Force -Path (Split-Path -Parent $sharedPlugin) | Out-Null
+    [IO.File]::WriteAllText($sharedPlugin, 'preserve-other-plugin')
+    & $setup -GameRoot $sharedGame -PackageRoot $package -AllowDraft -NoShortcut -BepInExArchive $BepInExArchive -NodeBinary $NodeBinary
+    Assert-Test ((Get-FileHash -LiteralPath (Join-Path $sharedGame 'doorstop_config.ini')).Hash -eq $oldConfig) 'shared Doorstop config was not preserved'
+    Assert-Test ((Get-Content -LiteralPath $sharedPlugin -Raw) -eq 'preserve-other-plugin') 'shared other plugin was changed'
+    Assert-Test (Test-Path -LiteralPath (Join-Path $sharedGame 'BepInEx\core\BepInEx.Unity.IL2CPP.dll')) 'BepInEx was not installed beside compatible shared files'
+    Assert-Test (Test-Path -LiteralPath (Join-Path $sharedGame 'BepInEx\plugins\CustomCourseLoader\CustomCourseLoader.dll')) 'Course Studio was not installed beside the other mod'
+
+    # TechDiscMod keeps its entire BepInEx deployment outside the game and
+    # uses absolute Doorstop paths. Install into that active host, not a second one.
+    $externalGame = Join-Path $root 'ExternalLoaderGame'
+    $externalDeploy = Join-Path $root 'Tech Disc Mod'
+    New-Item -ItemType Directory -Path $externalGame, $externalDeploy | Out-Null
+    [IO.File]::WriteAllText((Join-Path $externalGame 'Disc Golf Masters.exe'), 'fixture')
+    Copy-Item -LiteralPath (Join-Path $game 'BepInEx') -Destination $externalDeploy -Recurse
+    Copy-Item -LiteralPath (Join-Path $game 'winhttp.dll') -Destination $externalGame
+    $externalBep = Join-Path $externalDeploy 'BepInEx'
+    $externalTarget = Join-Path $externalBep 'core\BepInEx.Unity.IL2CPP.dll'
+    $externalConfig = "# TechDiscInput - fixture`r`n[General]`r`nenabled = true`r`ntarget_assembly=$externalTarget`r`n[Il2Cpp]`r`ncoreclr_path=$externalDeploy\dotnet\coreclr.dll`r`ncorlib_dir=$externalDeploy\dotnet`r`n"
+    [IO.File]::WriteAllText((Join-Path $externalGame 'doorstop_config.ini'), $externalConfig)
+    $externalCoreHash = (Get-FileHash -LiteralPath $externalTarget).Hash
+    & $setup -GameRoot $externalGame -PackageRoot $package -AllowDraft -NoShortcut
+    Assert-Test (Test-Path -LiteralPath (Join-Path $externalBep 'plugins\CustomCourseLoader\CustomCourseLoader.dll')) 'external active host did not receive Course Studio'
+    Assert-Test (-not (Test-Path -LiteralPath (Join-Path $externalGame 'BepInEx'))) 'a second inactive BepInEx was created in the game'
+    Assert-Test ((Get-Content -LiteralPath (Join-Path $externalGame 'doorstop_config.ini') -Raw) -eq $externalConfig) 'TechDiscMod configuration was changed'
+    Assert-Test ((Get-FileHash -LiteralPath $externalTarget).Hash -eq $externalCoreHash) 'external core was changed'
+    Assert-Test ((Get-Content -LiteralPath (Join-Path $externalBep 'plugins\OtherMod\OtherMod.dll') -Raw) -eq 'preserve-other-plugin') 'external other plugin was changed'
+    Assert-Test ((Get-Content -LiteralPath (Join-Path $externalBep 'plugins\CustomCourseLoader\Courses\player-course.json') -Raw) -eq 'preserve-course') 'external course was changed'
+
+    foreach ($case in @('ForeignTarget', 'Disabled', 'DuplicateTarget', 'ForeignTargetWithCore', 'MissingHook')) {
+        $conflictGame = Join-Path $root $case
+        New-Item -ItemType Directory -Path $conflictGame | Out-Null
+        [IO.File]::WriteAllText((Join-Path $conflictGame 'Disc Golf Masters.exe'), 'fixture')
+        $configText = "[General]`r`nenabled = true`r`ntarget_assembly = BepInEx\core\BepInEx.Unity.IL2CPP.dll`r`n"
+        $expectedError = switch ($case) {
+            'Disabled' { $configText = $configText.Replace('enabled = true', 'enabled = false'); 'Doorstop is disabled' }
+            'DuplicateTarget' { $configText += "target_assembly = OtherMod\Loader.dll`r`n"; 'Duplicate target_assembly' }
+            'MissingHook' { 'startup file is missing' }
+            default { $configText = $configText.Replace('BepInEx\core\BepInEx.Unity.IL2CPP.dll', 'OtherMod\Loader.dll'); 'cannot automatically combine different Doorstop entry points' }
+        }
+        $conflictConfig = Join-Path $conflictGame 'doorstop_config.ini'
+        [IO.File]::WriteAllText($conflictConfig, $configText)
+        if ($case -in @('ForeignTargetWithCore', 'MissingHook')) {
+            $coreRoot = Join-Path $conflictGame 'BepInEx\core'
+            New-Item -ItemType Directory -Force -Path $coreRoot | Out-Null
+            foreach ($name in @('BepInEx.Core.dll','BepInEx.Unity.IL2CPP.dll')) { [IO.File]::WriteAllText((Join-Path $coreRoot $name), 'existing core') }
+        }
+        $fileCount = @(Get-ChildItem -LiteralPath $conflictGame -File -Recurse).Count
+        $rejected = $false
+        try { & $setup -GameRoot $conflictGame -PackageRoot $package -AllowDraft -NoShortcut -BepInExArchive $BepInExArchive }
+        catch { $rejected = $_.Exception.Message -match $expectedError }
+        Assert-Test $rejected "$case was not diagnosed before installation"
+        Assert-Test ((Get-Content -LiteralPath $conflictConfig -Raw) -eq $configText) "$case configuration was changed"
+        Assert-Test (@(Get-ChildItem -LiteralPath $conflictGame -File -Recurse).Count -eq $fileCount) "$case wrote loader files before rejection"
+    }
     $badGame = Join-Path $root 'ConflictingGame'
     New-Item -ItemType Directory -Path $badGame | Out-Null
     [IO.File]::WriteAllText((Join-Path $badGame 'Disc Golf Masters.exe'), 'fixture')
@@ -39,7 +120,7 @@ try {
     catch { $rejected = $_.Exception.Message -match 'overwritten' }
     Assert-Test $rejected 'setup did not reject an existing winhttp.dll'
     Assert-Test ((Get-Content -LiteralPath (Join-Path $badGame 'winhttp.dll') -Raw) -eq 'existing') 'conflicting file was changed'
-    Write-Host 'One-click setup fixture passed: fresh install, portable Node, update preservation, and conflicting-file refusal. No game was run.'
+    Write-Host 'One-click setup fixture passed: fresh install, portable Node, update/other-plugin preservation, compatible shared files, external TechDiscMod-style BepInEx, and preflight refusal of foreign/disabled/duplicate configs, missing startup files, and conflicting files. No game was run.'
 } finally {
     $tempPrefix = [IO.Path]::GetFullPath([IO.Path]::GetTempPath()).TrimEnd('\') + '\'
     $full = [IO.Path]::GetFullPath($root)

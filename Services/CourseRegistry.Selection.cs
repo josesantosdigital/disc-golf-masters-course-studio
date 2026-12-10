@@ -244,7 +244,7 @@ internal sealed partial class CourseRegistry
             courseId = courseId,
             name = record.Definition.Name,
             description = record.Definition.Description,
-            previewImage = record.CourseCardSprite ?? record.Layout.GetCoursePreviewImage(),
+            previewImage = record.CourseCardSprite ?? CoursePreviewImages.GetCoursePreview(record.Layout),
             courseLogoImage = record.Layout.GetCourseLogo()
         };
 

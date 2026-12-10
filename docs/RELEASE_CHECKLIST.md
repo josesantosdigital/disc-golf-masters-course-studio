@@ -2,6 +2,14 @@
 
 This checklist separates repository build readiness from a public release. The current folder is a development installation with local game references and player data. Create archives with `New-ReleasePackage.ps1`; never assemble one from the game folder.
 
+## 0.5.118 beta update — 2026-12-10
+
+This beta targets the installed DGM 0.4.1/build 4771 (Steam 26942222, Unity 6000.3.27f1). The old plugin reproduced a missing zero-argument `CourseLayout.GetCoursePreviewImage` method and no custom Solo cards. Version 0.5.118 resolves the legacy/current optional-parameter API at runtime and isolates catalog export from registration. The player confirmed the fix; the refreshed log records seven custom entries, four built-in course catalog entries, Southside loading and a completed throw. This is not a clean-game installation test or full acceptance of every course.
+
+Setup now preserves and shares the active BepInEx host selected by Doorstop, including TechDiscMod's external installation. Disposable fixtures cover that layout, shared bootstrap/runtime files, other-plugin and player-data preservation, and refusal of incompatible, duplicate or disabled startup configurations. Actual simultaneous gameplay with TechDiscMod and Tech Disc hardware remains untested. The existing beta limitations and open checklist items below remain applicable; they do not represent completed checks for this update.
+
+The older candidate status sections below are historical evidence.
+
 ## Candidate status — 2026-11-07
 
 The source plugin version is 0.5.102. The exact 0.5.102 DRAFT at `dist/review-2026-11-07-v19/DiscGolfMasters-CourseStudio-0.5.102-DRAFT.zip` passes the full release preflight, including its archive audit and fresh/update install fixtures. Its adjacent `.sha256` file is the archive-hash authority. This remains a local review candidate and must not be redistributed.

@@ -2,6 +2,8 @@
 
 ## Confirmed development baseline
 
+Update check on 2026-12-10: DGM 0.4.1, buildNumber 4771, Steam build 26942222, Unity 6000.3.27f1, BepInEx 6.0.0-be.791. Course Studio 0.5.118 fixes the reproduced preview-API exception; the player confirmed the game works, and the new log records seven custom cards, four built-in course catalog entries, Southside loading and a completed imported-map throw. This is an existing development installation, not a clean-game test. TechDiscMod-style external BepInEx setup passed disposable-folder checks; actual Tech Disc hardware and simultaneous gameplay with that plugin have not been tested.
+
 This baseline is specific to the development PC and is not a minimum-version or compatibility promise. Version 0.5.117 is the public experimental beta. The 0.5.116 run-up camera correction was confirmed on one imported course; the 0.5.117 OB overview alignment passed automated checks but has not been verified in game. Clean-game installation and broader in-game checks remain pending. Offline courses hide tee and card artwork by default, with independent per-hole options for custom layouts. A local 711 lighting configuration improved the reported glare but did not fully eliminate it.
 
 ## Historical baseline observations

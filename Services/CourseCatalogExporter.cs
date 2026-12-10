@@ -23,7 +23,7 @@ internal static class CourseCatalogExporter
                 continue;
             builtIn.Add(layout);
             var mapTexture = layout.layoutPreviewImageTexture ?? layout.GetLayoutPreviewImage()?.texture;
-            var courseTexture = layout.coursePreviewImageTexture ?? layout.GetCoursePreviewImage()?.texture;
+            var courseTexture = layout.coursePreviewImageTexture ?? CoursePreviewImages.GetCoursePreview(layout)?.texture;
             signatureParts.Add($"{layout.courseID}:{layout.layoutID}:{layout.displayName}:{layout.coursePar}:{layout.courseLength}:{mapTexture?.GetInstanceID()}:{courseTexture?.GetInstanceID()}");
         }
 
@@ -53,7 +53,7 @@ internal static class CourseCatalogExporter
                         lengthMeters = layout.courseLength,
                         difficulty = "Standard",
                         mapImage = SaveTexture(layout.layoutPreviewImageTexture ?? layout.GetLayoutPreviewImage()?.texture, mapDirectory, group.Key, layout.layoutID, "layout"),
-                        cardImage = SaveTexture(layout.coursePreviewImageTexture ?? layout.GetCoursePreviewImage()?.texture, mapDirectory, group.Key, layout.layoutID, "course"),
+                        cardImage = SaveTexture(layout.coursePreviewImageTexture ?? CoursePreviewImages.GetCoursePreview(layout)?.texture, mapDirectory, group.Key, layout.layoutID, "course"),
                         holes = GetHoles(layout.holePinVariants)
                     }).ToArray()
                 })

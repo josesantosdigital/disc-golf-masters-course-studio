@@ -4,7 +4,7 @@
   "name": "Sample Meadow Nine",
   "baseCourse": "CanonPark",
   "baseLayout": "",
-  "description": "A nine-hole starter round on Canon Park's default layout. Open it in Course Studio to customize tee and basket placements, pars, and hole settings.",
+  "description": "A custom nine-hole card under Solo play, based on Canon Park's default layout. Open it in Course Studio to customize tee and basket placements, pars, and hole settings.",
   "holes": [
     { "par": 3, "lengthMeters": 75, "shotLimit": 0 },
     { "par": 3, "lengthMeters": 90, "shotLimit": 0 },

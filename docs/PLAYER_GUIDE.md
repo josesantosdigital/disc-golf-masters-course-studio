@@ -14,6 +14,8 @@ Setup installs the loader and editor, uses an existing BepInEx installation wher
 
 The release ZIP is an alternative for manual or advanced use. Extract it outside the game folder and run `Setup-CourseStudio.cmd`; this uses the same setup. The lower-level `Install-CourseStudio.ps1` requires BepInEx 6 IL2CPP to be installed already. The release does not contain the game, BepInEx, or imported map bundles. See the [supported environment](SUPPORTED_ENVIRONMENT.md) for tested versions and limits.
 
+**Using TechDiscMod too:** install and enable TechDiscMod first, then run Course Studio setup 0.5.118 or newer. Course Studio shares the BepInEx installation selected by its Doorstop configuration, including a folder outside the game. Keep both startup files and use the new Course Studio desktop shortcut. Setup prints the active plugin folder; all `Courses` and `Maps` paths in this guide refer to that folder. Existing data in a previous inactive installation is preserved and must be imported/copied into the active folder. Removing TechDiscMod's loader also stops Course Studio. The standalone mod-toggle tools assume a game-local BepInEx installation; they do not manage an external TechDiscMod host.
+
 ## 2. Install a separate course or map package
 
 First install Course Studio as above. A Course Studio course package is a ZIP containing `Install-CourseModPackage.ps1`, `manifest.json`, `Payload` and a README. It is different from a raw BONELAB map ZIP; use the [conversion guide](PORTING_GUIDE.md#convert-a-bonelab-pc-map) for that.

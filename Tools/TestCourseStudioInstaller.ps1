@@ -29,6 +29,8 @@ function New-FakeGameRoot([string]$Path) {
     New-Item -ItemType Directory -Force -Path $core | Out-Null
     [IO.File]::WriteAllText((Join-Path $core 'BepInEx.Core.dll'), 'fake BepInEx core')
     [IO.File]::WriteAllText((Join-Path $core 'BepInEx.Unity.IL2CPP.dll'), 'fake BepInEx IL2CPP')
+    [IO.File]::WriteAllText((Join-Path $Path 'winhttp.dll'), 'fake Doorstop')
+    [IO.File]::WriteAllText((Join-Path $Path 'doorstop_config.ini'), "[General]`r`nenabled = true`r`ntarget_assembly = BepInEx\core\BepInEx.Unity.IL2CPP.dll`r`n")
 }
 
 try {
