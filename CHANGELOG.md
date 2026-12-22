@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.119 candidate
+- Support the Solo UI Toolkit grid in early access 0.4.3. Use BepInEx IL2CPP build 794 for Unity 6000.6.8 and metadata 108. Course files retain their existing format.
+- Install build 794 for fresh setups. Back up stock game-local build 791 before upgrading. Keep external and customized cores under their existing installers.
+
 ## 0.5.118 candidate
 - Restore custom Solo course cards after DGM EA 1.8 changed `GetCoursePreviewImage` to accept an optional environment profile. Resolve either preview signature at runtime and keep optional catalog-export failures from interrupting course registration.
 - Reuse the active BepInEx 6 IL2CPP installation named by Doorstop, including TechDiscMod's external deployment. Preserve the existing startup files, configuration, other plugins and player data; accept compatible shared bootstrap files rather than refusing every existing file.

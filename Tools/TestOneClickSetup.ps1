@@ -3,6 +3,7 @@ param(
     [Parameter(Mandatory=$true)][string]$ArchivePath,
     [Parameter(Mandatory=$true)][string]$BepInExArchive,
     [Parameter(Mandatory=$true)][string]$NodeBinary,
+    [string]$PreviousBepInExArchive,
     [string]$SetupScriptPath
 )
 $ErrorActionPreference = 'Stop'
@@ -120,6 +121,21 @@ try {
     catch { $rejected = $_.Exception.Message -match 'overwritten' }
     Assert-Test $rejected 'setup did not reject an existing winhttp.dll'
     Assert-Test ((Get-Content -LiteralPath (Join-Path $badGame 'winhttp.dll') -Raw) -eq 'existing') 'conflicting file was changed'
+    if ($PreviousBepInExArchive) {
+        $legacy = Join-Path $root 'Legacy'
+        Expand-Archive -LiteralPath $PreviousBepInExArchive -DestinationPath $legacy
+        [IO.File]::WriteAllText((Join-Path $legacy 'Disc Golf Masters.exe'), 'fixture')
+        $marker = Join-Path $legacy 'BepInEx\core\custom.txt'
+        [IO.File]::WriteAllText($marker, 'custom')
+        $rejected = $false
+        try { & $setup -GameRoot $legacy -PackageRoot $package -AllowDraft -NoShortcut -BepInExArchive $BepInExArchive }
+        catch { $rejected = $_.Exception.Message -match 'customized loader' }
+        Assert-Test ($rejected -and (Test-Path -LiteralPath $marker)) 'custom core should be preserved'
+        Remove-Item -LiteralPath $marker
+        & $setup -GameRoot $legacy -PackageRoot $package -AllowDraft -NoShortcut -BepInExArchive $BepInExArchive
+        Assert-Test ((Get-FileHash (Join-Path $legacy 'BepInEx\core\BepInEx.Core.dll')).Hash -eq $oldCore) 'stock core upgrade failed'
+        Assert-Test (@(Get-ChildItem (Join-Path $legacy 'BepInEx') -Directory -Filter 'core-791-backup-*').Count -eq 1) 'missing core backup'
+    }
     Write-Host 'One-click setup fixture passed: fresh install, portable Node, update/other-plugin preservation, compatible shared files, external TechDiscMod-style BepInEx, and preflight refusal of foreign/disabled/duplicate configs, missing startup files, and conflicting files. No game was run.'
 } finally {
     $tempPrefix = [IO.Path]::GetFullPath([IO.Path]::GetTempPath()).TrimEnd('\') + '\'

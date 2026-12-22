@@ -116,14 +116,14 @@ try {
     [IO.File]::WriteAllText((Join-Path $stagingRoot 'Source\CustomCourseLoader\CourseEditor\catalog.js'), $catalogPlaceholder, [Text.UTF8Encoding]::new($false))
     foreach ($file in Get-ChildItem -LiteralPath $projectRoot -Filter '*.cs' -File -Recurse) {
         $relative = Get-RelativeFilePath $projectRoot $file.FullName
-        if ($relative -match '(^|[\\/])(bin|obj|\.tools)[\\/]' -or $relative -match '^Tools[\\/]AimClampPolicyChecks[\\/]') { continue }
+        if ($relative -match '(^|[\\/])(bin|obj|\.tools|\.gitignore-fixtures)[\\/]' -or $relative -match '^Tools[\\/]AimClampPolicyChecks[\\/]') { continue }
         Copy-FileIntoPackage $file.FullName ('Source\CustomCourseLoader\' + $relative)
     }
     foreach ($directory in @('docs', 'Tools')) {
         $sourceDirectory = Join-Path $projectRoot $directory
         foreach ($file in Get-ChildItem -LiteralPath $sourceDirectory -File -Recurse) {
             $relative = Get-RelativeFilePath $projectRoot $file.FullName
-            if ($relative -match '(^|[\\/])(bin|obj)[\\/]' -or $relative -match '^Tools[\\/]AimClampPolicyChecks[\\/]') { continue }
+            if ($relative -match '(^|[\\/])(bin|obj|\.tools|\.gitignore-fixtures)[\\/]' -or $relative -match '^Tools[\\/]AimClampPolicyChecks[\\/]') { continue }
             Copy-FileIntoPackage $file.FullName ('Source\CustomCourseLoader\' + $relative)
             Copy-FileIntoPackage $file.FullName $relative
         }

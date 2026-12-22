@@ -2,7 +2,7 @@
 
 Course Studio is a local course editor and custom course loader for offline rounds in **Disc Golf Masters**. Create layouts on original courses or play compatible imported maps. Windows PC only; custom multiplayer is not supported.
 
-**0.5.118 Beta** restores custom Solo courses on the EA 1.8 game update and fixes setup coexistence with TechDiscMod's external BepInEx installation. Install/enable TechDiscMod first, then run the new Course Studio setup and use its desktop shortcut. See the [shared-loader instructions](docs/PLAYER_GUIDE.md#1-install-or-update-course-studio).
+**0.5.119 Beta** restores the Solo course grid in Disc Golf Masters 0.4.3 (Steam build 27567909). Mods disable online play. Setup installs BepInEx IL2CPP 794 on a fresh install and backs up an unmodified local 791 core before upgrading it. For an older external or customized loader, update it through its provider first. Leave Doorstop enabled and allow extra time for the first launch.
 
 ## Install and play
 
@@ -51,4 +51,4 @@ Run the command from the source project folder and replace `$gameRoot` with your
 
 ## Release status
 
-Course Studio is in active development. Version 0.5.118 is an experimental beta. The EA 1.8 custom-course fix was confirmed by a player; TechDiscMod-style installer coexistence passed disposable-folder checks, without hardware/gameplay verification of both mods together. The run-up camera correction has been confirmed by a player on one imported course; the OB overview-alignment update passed automated checks but has not been verified in game. Clean real-game installation, broader course/gameplay acceptance, and review of LGPL-linked dependency distribution questions remain open. MIT-0 applies to original project code and documentation. Generated game files, imported map assets, original game assets, and player courses are excluded from release packages. DRAFT archives remain for local review; BETA archives identify the experimental distribution separately.
+Course Studio is in active development. Version 0.5.119 is an experimental beta. All seven installed custom cards appeared in Solo and 711 DGC loaded to hole 1. A full round remains untested. The EA 1.8 custom-course fix was confirmed by a player; TechDiscMod-style installer coexistence passed disposable-folder checks, without hardware/gameplay verification of both mods together. The run-up camera correction has been confirmed by a player on one imported course; the OB overview-alignment update passed automated checks but has not been verified in game. Clean real-game installation, broader course/gameplay acceptance, and review of LGPL-linked dependency distribution questions remain open. MIT-0 applies to original project code and documentation. Generated game files, imported map assets, original game assets, and player courses are excluded from release packages. DRAFT archives remain for local review; BETA archives identify the experimental distribution separately.

@@ -10,6 +10,8 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Reference Include="UnityEngine.UIElementsModule"><HintPath>$(GameRoot)\BepInEx\interop\UnityEngine.UIElementsModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Dgm.UIToolkit"><HintPath>$(GameRoot)\BepInEx\interop\Dgm.UIToolkit.dll</HintPath><Private>false</Private></Reference>
     <Compile Remove=".tools/**/*.cs" />
     <Compile Remove="Tools/OneClickBootstrap.cs" />
     <Compile Remove="Tools/AimClampPolicyChecks/**/*.cs" />

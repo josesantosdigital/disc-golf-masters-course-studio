@@ -62,6 +62,10 @@ internal static class CustomPersonalBestReadPatch
 [HarmonyPatch(typeof(ItemDefinitionDisplayUI), nameof(ItemDefinitionDisplayUI.Setup))]
 internal static class CustomCourseMissingRewardPatch
 {
+    private static readonly System.Reflection.PropertyInfo LayoutReward = typeof(SoloModeViewController).GetProperty("layoutRewardDisplay");
+    private static readonly System.Reflection.PropertyInfo CourseReward = typeof(SoloModeViewController).GetProperty("courseRewardDisplay");
+    private static bool Prepare() => LayoutReward != null && CourseReward != null;
+
     private static readonly HashSet<int> HiddenByLoader = new();
 
     private static void RestoreIfHidden(ItemDefinitionDisplayUI instance)
@@ -86,7 +90,7 @@ internal static class CustomCourseMissingRewardPatch
             var course = view == null ? null : view.selectedCourse;
             var custom = layout == null ? null : Plugin.Registry.FindByCourseId(layout.courseID);
             if (custom == null && course != null) custom = Plugin.Registry.FindByLayoutId(course.courseId);
-            if (custom == null || view == null || (view.layoutRewardDisplay != __instance && view.courseRewardDisplay != __instance))
+            if (custom == null || view == null || ((ItemDefinitionDisplayUI)LayoutReward.GetValue(view) != __instance && (ItemDefinitionDisplayUI)CourseReward.GetValue(view) != __instance))
             {
                 RestoreIfHidden(__instance);
                 return true;

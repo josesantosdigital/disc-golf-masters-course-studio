@@ -11,8 +11,8 @@ param(
 $ErrorActionPreference = 'Stop'
 if ([string]::IsNullOrWhiteSpace($PackageRoot)) { $PackageRoot = $PSScriptRoot }
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-$bepUrl = 'https://builds.bepinex.dev/projects/bepinex_be/791/BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.791%2Bb782da4.zip'
-$bepHash = 'BB1C510909B69522733791F3A0817A487379A52DA6468A492F1C9C19B3EC6F9A'
+$bepUrl = 'https://builds.bepinex.dev/projects/bepinex_be/794/BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.794%2B54792c7.zip'
+$bepHash = '0DB23E255F957D8C8E1EB5FA4C3A02487B14B9440EB2864ABF30E9EC76CA1F60'
 $nodeUrl = 'https://nodejs.org/dist/v24.22.1/win-x64/node.exe'
 $nodeHash = 'D702DAA815EABBFF763C7D3808E235CF031CF2CA70211B56847BC72F51E240E5'
 
@@ -46,6 +46,35 @@ function Get-VerifiedFile([string]$Provided, [string]$Url, [string]$Target, [str
     if ($Provided) { Copy-Item -LiteralPath (Resolve-Path -LiteralPath $Provided).Path -Destination $Target }
     else { Write-Host "Downloading $Label..."; Invoke-WebRequest -Uri $Url -OutFile $Target -UseBasicParsing -TimeoutSec 180 }
     if ((Get-FileHash -LiteralPath $Target -Algorithm SHA256).Hash -ne $Hash) { throw "$Label checksum verification failed. Installation stopped." }
+}
+
+function Get-CoreFingerprint([string]$Folder) {
+    $files = @(Get-ChildItem -LiteralPath $Folder -Force)
+    if ($files | Where-Object { $_.PSIsContainer -or ($_.Attributes -band [IO.FileAttributes]::ReparsePoint) }) { return '' }
+    [string[]]$names = $files.Name
+    [Array]::Sort($names, [StringComparer]::Ordinal)
+    $lines = foreach ($name in $names) { $name + '=' + (Get-FileHash -LiteralPath (Join-Path $Folder $name) -Algorithm SHA256).Hash }
+    $sha = [Security.Cryptography.SHA256]::Create()
+    try { return [BitConverter]::ToString($sha.ComputeHash([Text.Encoding]::UTF8.GetBytes(($lines -join "`n")))).Replace('-', '') }
+    finally { $sha.Dispose() }
+}
+
+function Update-StockCore([string]$Root) {
+    $old = Join-Path $Root 'core'
+    if ($Root -ine (Join-Path $GameRoot 'BepInEx') -or (Get-CoreFingerprint $old) -ne '894CB6411ADB5C1A492F89543FA1A281944973DB5DBDAD1CC155EC14958D0C61') {
+        throw 'This game update requires BepInEx IL2CPP build 794. Update the external or customized loader through its provider first. No loader files were changed.'
+    }
+    $archive = Join-Path $temp 'bepinex.zip'
+    Get-VerifiedFile $BepInExArchive $bepUrl $archive $bepHash 'BepInEx'
+    $stage = Join-Path $temp 'verified'
+    Expand-Archive -LiteralPath $archive -DestinationPath $stage
+    $next = Join-Path $Root ('core-new-' + [guid]::NewGuid().ToString('N'))
+    $backup = Join-Path $Root ('core-791-backup-' + [guid]::NewGuid().ToString('N'))
+    Copy-Item -LiteralPath (Join-Path $stage 'BepInEx\core') -Destination $next -Recurse
+    [IO.Directory]::Move($old, $backup)
+    try { [IO.Directory]::Move($next, $old) }
+    catch { [IO.Directory]::Move($backup, $old); throw }
+    Write-Host "Updated BepInEx 791 to 794. Previous core saved at $backup"
 }
 
 function Assert-UnlinkedPath([string]$Root, [string]$Target) {
@@ -159,7 +188,12 @@ try {
             Assert-UnlinkedPath $GameRoot $target
             if (-not (Test-Path -LiteralPath $target -PathType Leaf)) { throw "BepInEx startup file is missing: $relative. Restore or re-enable your existing loader before running setup. No loader files were changed." }
         }
-        Write-Host 'Existing BepInEx installation found; preserving its loader, configuration, and other plugins.'
+        $version = (Get-Item -LiteralPath $core).VersionInfo.ProductVersion
+        if ($version -match '^6\.0\.0-be\.(\d+)' -and [int]$Matches[1] -lt 794) {
+            Update-StockCore $bepInExRoot
+        } else {
+            Write-Host 'Existing BepInEx installation found; preserving its loader, configuration, and other plugins.'
+        }
     }
 
     $existingNode = Get-Command node.exe -ErrorAction SilentlyContinue

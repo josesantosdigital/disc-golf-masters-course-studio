@@ -7,6 +7,35 @@ namespace DgmCustomCourses;
 
 internal sealed partial class CourseRegistry
 {
+    // UI Toolkit owns layout and scrolling. Only legacy selectors need ScrollRect repairs.
+    private static readonly System.Reflection.PropertyInfo LegacyRoot = typeof(CourseSelectionViewController).GetProperty("courseEntryRoot");
+    private static Transform EntryRoot(CourseSelectionViewController view) => LegacyRoot?.GetValue(view) as Transform;
+    private static IntPtr SelectorKey(CourseSelectionViewController view) =>
+        view.coursesGrid?.Pointer ?? view.Pointer;
+
+    private float _nextSelectorCheck;
+    private IntPtr _lastGrid;
+    private int _lastCardCount;
+
+    private void CheckSelectorGrid()
+    {
+        if (Time.unscaledTime < _nextSelectorCheck || _selectorBuilding || _pendingCourseSelectionView != null)
+            return;
+        _nextSelectorCheck = Time.unscaledTime + 0.75f;
+        var view = _activeCourseSelectionView;
+        if (view == null || !view.isActiveAndEnabled)
+            view = UnityEngine.Object.FindObjectOfType<CourseSelectionViewController>();
+        if (view == null || !view.isActiveAndEnabled) return;
+        var grid = view.coursesGrid;
+        if (grid == null || grid.childCount == 0) return;
+        if (_lastGrid == grid.Pointer && grid.childCount >= _lastCardCount) return;
+        _lastGrid = grid.Pointer;
+        _lastCardCount = grid.childCount;
+        _addedCourseEntries.Clear();
+        _log.LogInfo($"Detected Solo grid with {_lastCardCount} entries.");
+        SetUpCourseSelection(view);
+    }
+
     public void SetActiveCourseSelectionView(CourseSelectionViewController view)
     {
         if (view != null)
@@ -32,7 +61,7 @@ internal sealed partial class CourseRegistry
 
     private bool NeedsCourseEntries(CourseSelectionViewController view)
     {
-        var viewPointer = view.Pointer;
+        var viewPointer = SelectorKey(view);
         return _records.Any(record =>
             (record.Layout == null && !record.BaseCourseWarningLogged) ||
             (record.Layout != null && !_addedCourseEntries.Contains($"{viewPointer}:custom_{record.Definition.Id.ToLowerInvariant()}")));
@@ -40,6 +69,7 @@ internal sealed partial class CourseRegistry
 
     public void TickCourseSelectionLoading()
     {
+        CheckSelectorGrid();
         if (_pendingCourseSelectionView != null && _selectionLoadGate.ReadyToPrepare(Time.frameCount))
             PreparePendingCourseSelection();
 
@@ -99,7 +129,7 @@ internal sealed partial class CourseRegistry
         if (view == null)
             return;
 
-        var viewPointer = view.Pointer;
+        var viewPointer = SelectorKey(view);
         var addedAny = false;
         foreach (var record in _records)
         {
@@ -123,8 +153,15 @@ internal sealed partial class CourseRegistry
                 _log.LogError($"Could not add '{record.Definition.Name}' to the offline course selector: {ex}");
             }
         }
-        if (addedAny)
+        if (addedAny && LegacyRoot != null)
             RequestCourseSelectionScrollToTop(view);
+        if (addedAny && view.coursesGrid != null)
+        {
+            _lastGrid = view.coursesGrid.Pointer;
+            _lastCardCount = view.coursesGrid.childCount;
+            if (view.coursesHeader != null)
+                view.coursesHeader.count = $"{_lastCardCount} courses";
+        }
     }
 
     public void RequestCourseSelectionScrollToTop(CourseSelectionViewController view)
@@ -141,7 +178,7 @@ internal sealed partial class CourseRegistry
 
     public void ResetCourseEntryScrollImmediately(CourseSelectionViewController view)
     {
-        if (view == null || view.courseEntryRoot == null)
+        if (view == null || EntryRoot(view) == null)
             return;
 
         RequestCourseSelectionScrollToTop(view);
@@ -163,7 +200,7 @@ internal sealed partial class CourseRegistry
         var operation = "get course-root RectTransform";
         try
         {
-            var root = _scrollResetView.courseEntryRoot.GetComponent<RectTransform>();
+            var root = EntryRoot(_scrollResetView).GetComponent<RectTransform>();
             if (root == null)
                 return;
             operation = "force canvas update";
@@ -229,11 +266,11 @@ internal sealed partial class CourseRegistry
     private bool IsCourseEntryScroll(ScrollRect scroll, out Transform content)
     {
         content = null;
-        if (_scrollResetView == null || _scrollResetView.courseEntryRoot == null || scroll == null || scroll.content == null)
+        if (_scrollResetView == null || EntryRoot(_scrollResetView) == null || scroll == null || scroll.content == null)
             return false;
 
         content = scroll.content;
-        var courseContent = _scrollResetView.courseEntryRoot;
+        var courseContent = EntryRoot(_scrollResetView);
         return content == courseContent || content.IsChildOf(courseContent) || courseContent.IsChildOf(content);
     }
 

@@ -1,26 +1,29 @@
 # Build reference baseline
 
-This is the exact local reference set used to compile the 0.5.18 through 0.5.24 development candidates on 2026-11-03 and reused for 0.5.25 and 0.5.26 builds on 2026-11-04. A current read-only check matched all 15 reference-assembly SHA-256 values below. These identities improve troubleshooting and reproducibility; they do not define the minimum supported versions. Paths are relative to the game root, and binaries remain external game/modding dependencies. The package contains none of these files.
+These local references were used for 0.5.119 Beta. Paths are relative to the game root. The release excludes these binaries.
 
-Build context: Disc Golf Masters Steam build `26127348`, Unity `6000.3.26f1`, Windows 10 x64, target framework `net6.0`, BepInEx IL2CPP `6.0.0-be.791`.
+Build context: Disc Golf Masters Steam build `27567909`, Unity `6000.6.8f1`, Windows 10 x64, target framework `net6.0`, BepInEx IL2CPP `6.0.0-be.794`.
 
 | Reference assembly | Observed file/product version | SHA-256 |
 | --- | --- | --- |
-| `BepInEx/core/BepInEx.Core.dll` | `6.0.0-be.791+b782da4ac54e1072d2857f4a2f77c80c3ef08005` | `A9C55B457259672EEFC34417E86E627BEAF90ACB11A8AE889191A7FF70F72143` |
-| `BepInEx/core/BepInEx.Unity.IL2CPP.dll` | `6.0.0-be.791+b782da4ac54e1072d2857f4a2f77c80c3ef08005` | `2060949CA0DB6FDBF47F4A9C5D9AEB3535292EFA79C05C438661F406A40B30AC` |
-| `BepInEx/core/0Harmony.dll` | `2.10.2` | `6C898933B52149E8BCF6722305C7E4D94ADD47C9E53B364096F91721624C0877` |
-| `BepInEx/core/Il2CppInterop.Runtime.dll` | `1.5.3+dbda1cb353b0f4253345dc45136d170b9e50a5a0` | `65AB051A681C2C1E52DF7596FF738BE401AAE72CFF882FF18241CF54A3EA38A4` |
-| `BepInEx/core/Il2CppInterop.HarmonySupport.dll` | `1.5.3+dbda1cb353b0f4253345dc45136d170b9e50a5a0` | `F7612EA2E5A4D473B771F34EE3B20CF32DC0C4ECEA0185416474999A17FBCC07` |
-| `BepInEx/interop/Il2Cppmscorlib.dll` | No Windows file version reported | `F159CDFDECC9D2A30EDFA36C32613E3153FD941BCF17B5AAADA2544DEAF2AE4F` |
-| `BepInEx/interop/Assembly-CSharp.dll` | No Windows file version reported | `0DA9514A0C6FAE1CCCE3C9C3C0D69078F88F84AA51015B24B93DDAEF174C2407` |
-| `BepInEx/interop/UnityEngine.CoreModule.dll` | No Windows file version reported | `862D4BFE5F9A1E67DBE28D95CD9E02A4B831A58B2E935DBCCF4258950053B813` |
-| `BepInEx/interop/UnityEngine.ImageConversionModule.dll` | No Windows file version reported | `D24A771F1E7857BC756C037F4DDA0425860FB586811D45C0DBF6FE2869706613` |
-| `BepInEx/interop/UnityEngine.AssetBundleModule.dll` | No Windows file version reported | `70DEA2F397EB5608C45DD0360A2E57F1F8D91744B0F368F7D3CD300FF32613E2` |
-| `BepInEx/interop/UnityEngine.PhysicsModule.dll` | No Windows file version reported | `48625E063D6D1B0A76273FC03F648B8A63E3967A13F1BA56DD4F907A0833086` |
-| `BepInEx/interop/UnityEngine.TerrainModule.dll` | No Windows file version reported | `ECE4E7CD6971AAB08CC9A2B76992DB7379FCEFB672EC3AB8CA964C98365B6963` |
-| `BepInEx/interop/Unity.RenderPipelines.Core.Runtime.dll` | No Windows file version reported | `34C06A998150330FAF3A221182A2B9997E955B9CD03FB893670E650998E646D4` |
-| `BepInEx/interop/Unity.RenderPipelines.Universal.Runtime.dll` | No Windows file version reported | `295743780709B9EB51DA055F09037AA42CE792D50DE2794034C79C354C4A26F2` |
-| `BepInEx/interop/UnityEngine.UI.dll` | No Windows file version reported | `FD172F9CF893FEE146411CA4605EE5CEA0D81E3E1116877C7A545598D445977E` |
-| `BepInEx/interop/UnityEngine.UIModule.dll` | No Windows file version reported | `39536F9C4A35946A63CD1ACCCC6AAE6C243C011D5CCCEAC5D3E274237FC41C10` |
-
-The file hashes identify this machine's build inputs; they are not authenticity signatures. A matching hash does not grant rights to redistribute the referenced assembly. Contributors should build against the installed game and mod loader, and report their own game, Unity, BepInEx, Harmony, and Il2CppInterop versions when results differ.
+| `BepInEx/interop/UnityEngine.UIElementsModule.dll` | No Windows file version reported | `BD682DB7506FDC9BDA3554C9B473C06F6277CD9430074EB0F23E0796F3911F9A` |
+| `BepInEx/interop/Dgm.UIToolkit.dll` | No Windows file version reported | `BE3711175E8410C5AB5E0EBDBD067A2970253AE57C5FC44619683CA0AF0E5857` |
+| `BepInEx/core/BepInEx.Core.dll` | 6.0.0-be.794+54792c7c5050542a8ae33ff1b4039c49a1fcf99f | `8C3FF9591881426EB4A271CDD1969EEC5B7E3F29F164EE070FBDDAED18A465AF` |
+| `BepInEx/core/BepInEx.Unity.IL2CPP.dll` | 6.0.0-be.794+54792c7c5050542a8ae33ff1b4039c49a1fcf99f | `E46B8D51D34F09317897AD0797302055E193C5FDAD7DD2CAC8710C41C28A76B7` |
+| `BepInEx/core/0Harmony.dll` | 2.10.2 | `6C898933B52149E8BCF6722305C7E4D94ADD47C9E53B364096F91721624C0877` |
+| `BepInEx/core/Il2CppInterop.Runtime.dll` | 1.6.0-ci.1191+0d422e3339dc68af78ed8c34361f551bf91717b7 | `7603CB8859C78492266CC10A80B6C47D580F6FB61131F50B2D0B3A3CAA771491` |
+| `BepInEx/core/Il2CppInterop.HarmonySupport.dll` | 1.6.0-ci.1191+0d422e3339dc68af78ed8c34361f551bf91717b7 | `05F6D8BC198A42DD3B35986EC39106FA1E820DB4566105F3557B585675CB3953` |
+| `BepInEx/interop/Il2Cppmscorlib.dll` | No Windows file version reported | `70CAC3B6B0AE45B57A6B4BBBB16C2676C400BD3EB18A22C291A2A8558A7E5822` |
+| `BepInEx/interop/Assembly-CSharp.dll` | No Windows file version reported | `85CEBF95A89FB88F315CC8D05E6580BC7416BD61CC6393B804BD5225B934DEC3` |
+| `BepInEx/interop/UnityEngine.CoreModule.dll` | No Windows file version reported | `78E26C0DA9BE2B596B677115221136F31DAE4232E1BD03997B8050CF0AD6E1FF` |
+| `BepInEx/interop/UnityEngine.ImageConversionModule.dll` | No Windows file version reported | `AE5067A2818393054E4D815D581CA576FEE3BE346E3214022CF9B5DFFC411448` |
+| `BepInEx/interop/UnityEngine.AssetBundleModule.dll` | No Windows file version reported | `DCA2BF6A2EC6C1701229C2810135055F8C2569438E05DDE29516B4ECBAC9DB88` |
+| `BepInEx/interop/UnityEngine.PhysicsModule.dll` | No Windows file version reported | `856CC4BD9AC9C0534728207FD585115389264F9EEB59C7416A45EE4D0F6792CF` |
+| `BepInEx/interop/UnityEngine.TerrainModule.dll` | No Windows file version reported | `256ED79A74AD3C639EF51E4EC2E408D8C86C86EA11FF52866FD1889AAC293B10` |
+| `BepInEx/interop/Unity.Cinemachine.dll` | No Windows file version reported | `4B0F9A60E088D439A8FF9AC652584453EF15E1F7536CA2CAF8E9821D03124E79` |
+| `BepInEx/interop/Unity.RenderPipelines.Core.Runtime.dll` | No Windows file version reported | `4BEFB2A4D0A4A218DA95FEE40E4FD5B8680D7E6DD2B2787AE5267A2999564140` |
+| `BepInEx/interop/Unity.RenderPipelines.Universal.Runtime.dll` | No Windows file version reported | `CC8DCE1A7E78C5351130899CA408363EDE0E9337A542BF01729A772AFE981ACD` |
+| `BepInEx/interop/UnityEngine.UI.dll` | No Windows file version reported | `833DE87B56CFB02FCB98013D2B1AA301846A6D42C8527319BB5D35D708A1F52F` |
+| `BepInEx/interop/UnityEngine.UIModule.dll` | No Windows file version reported | `0EA17C8F333FDA1D063A30B1D45157CD451B2F18C7A1C937C625C75C0F7FB4BE` |
+| `BepInEx/interop/UnityEngine.TextRenderingModule.dll` | No Windows file version reported | `AABC4563F875A82501B5D642F56E595976D268F9C1BB0B6B8CAAB51C36E9F8C3` |
+| `BepInEx/interop/Unity.TextMeshPro.dll` | No Windows file version reported | `39118ADAAB39BC80D1DB5D96CF06B33B515D129198AB30E21B1D19D094841E33` |
